@@ -34,6 +34,8 @@ jobs:
           aws s3 cp index.html s3://riotorio-web/index.html \
             --content-type "text/html; charset=utf-8" \
             --cache-control "public, max-age=0, must-revalidate"
+          aws s3 cp favicon.ico s3://riotorio-web/favicon.ico --cache-control "public, max-age=86400"
+          aws s3 cp apple-touch-icon.png s3://riotorio-web/apple-touch-icon.png --cache-control "public, max-age=86400"
           aws s3 sync img/ s3://riotorio-web/img/ --delete \
             --cache-control "public, max-age=86400"
 
@@ -41,4 +43,4 @@ jobs:
         run: |
           aws cloudfront create-invalidation \
             --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" \
-            --paths "/" "/index.html" "/img/*"
+            --paths "/" "/index.html" "/img/*" "/favicon.ico" "/apple-touch-icon.png"
