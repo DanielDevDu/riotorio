@@ -1,0 +1,44 @@
+name: Desplegar landing en riotorio.com
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write # para entrar a AWS con OIDC, sin llaves guardadas
+  contents: read
+
+concurrency:
+  group: deploy-landing
+  cancel-in-progress: true
+
+env:
+  AWS_REGION: us-east-1
+  AWS_ROLE_ARN: arn:aws:iam::343591980060:role/github-deploy-riotorio
+  CLOUDFRONT_DISTRIBUTION_ID: E1SPBBXVG0LY3V
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Subir a S3
+        run: |
+          aws s3 cp index.html s3://riotorio-web/index.html \
+            --content-type "text/html; charset=utf-8" \
+            --cache-control "public, max-age=0, must-revalidate"
+          aws s3 sync img/ s3://riotorio-web/img/ --delete \
+            --cache-control "public, max-age=86400"
+
+      - name: Limpiar caché de CloudFront
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" \
+            --paths "/" "/index.html" "/img/*"
