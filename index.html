@@ -5,24 +5,50 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>riotorio</title>
   <meta name="description" content="riotorio: un sitio nuevo en construcción.">
+  <link rel="preload" as="image" href="img/rio-1.jpg">
   <style>
-    /* Paleta tierra: arena, tierra oscura, terracota, ocre y musgo */
-    :root { color-scheme: light dark; --bg:#f3ebdd; --fg:#3b2a1e; --muted:#7a6553;
-            --rio1:#b5562f; --to:#c8962e; --rio2:#5f7041; }
-    @media (prefers-color-scheme: dark) {
-      :root { --bg:#211912; --fg:#f0e4d2; --muted:#b7a28a;
-              --rio1:#d9774b; --to:#e0b04f; --rio2:#93a86a; } }
+    /* Paleta tierra sobre fotos del río: tonos claros para que se lean sobre el fondo */
+    :root { --bg:#211912; --fg:#f0e4d2; --muted:#e6d6bf;
+            --rio1:#e58a5c; --to:#ecc15f; --rio2:#a9bd7c; }
     * { box-sizing: border-box; margin: 0; }
+    html, body { height: 100%; }
     body { min-height: 100vh; display: grid; place-items: center; padding: 2rem;
-           background: var(--bg); color: var(--fg); font-family: system-ui, sans-serif; text-align: center; }
-    h1 { font-size: clamp(3rem, 12vw, 6rem); letter-spacing: -0.04em; }
+           background: var(--bg); color: var(--fg); font-family: system-ui, sans-serif; text-align: center;
+           overflow: hidden; }
+
+    /* Fondo: tres fotos que se alternan cada 10 segundos */
+    .fondo { position: fixed; inset: 0; z-index: -2; }
+    .fondo div { position: absolute; inset: 0; background-size: cover; background-position: center;
+                 opacity: 0; animation: alternar 30s infinite; }
+    .fondo div:nth-child(1) { background-image: url("img/rio-1.jpg"); animation-delay: 0s; }
+    .fondo div:nth-child(2) { background-image: url("img/rio-2.jpg"); animation-delay: 10s; }
+    .fondo div:nth-child(3) { background-image: url("img/rio-3.jpg"); animation-delay: 20s; }
+    @keyframes alternar {
+      0%   { opacity: 0; }
+      5%   { opacity: 1; }
+      33%  { opacity: 1; }
+      38%  { opacity: 0; }
+      100% { opacity: 0; }
+    }
+    /* Velo oscuro para que el texto se lea sobre cualquier foto */
+    .fondo::after { content: ""; position: absolute; inset: 0;
+                    background: radial-gradient(ellipse at center, rgba(25,17,10,.55), rgba(25,17,10,.75)); }
+    @media (prefers-reduced-motion: reduce) {
+      .fondo div { animation: none; }
+      .fondo div:nth-child(1) { opacity: 1; }
+    }
+
+    h1 { font-size: clamp(3rem, 12vw, 6rem); letter-spacing: -0.04em;
+         text-shadow: 0 2px 18px rgba(0,0,0,.45); }
     .rio1 { color: var(--rio1); }
     .to { color: var(--to); }
     .rio2 { color: var(--rio2); }
-    p { margin-top: 1rem; color: var(--muted); font-size: 1.15rem; line-height: 1.6; }
+    p { margin-top: 1rem; color: var(--muted); font-size: 1.15rem; line-height: 1.6;
+        text-shadow: 0 1px 8px rgba(0,0,0,.6); }
   </style>
 </head>
 <body>
+  <div class="fondo" aria-hidden="true"><div></div><div></div><div></div></div>
   <main>
     <h1><span class="rio1">rio</span><span class="to">to</span><span class="rio2">rio</span></h1>
     <p>Algo nuevo está fluyendo por aquí.<br>Vuelve pronto.</p>
